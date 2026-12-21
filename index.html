@@ -76,7 +76,7 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
 <body>
 <div class="app">
   <header>
-    <div class="marca">Central // Robôs<small>Agências · Sushi · v4</small></div>
+    <div class="marca">Central // Robôs<small>Agências · Sushi · v5</small></div>
     <div id="status" class="status off"><span class="led"></span><span id="statusTxt">OFFLINE</span></div>
   </header>
 
@@ -100,8 +100,9 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
     </div>
     <div class="cartao"><div class="rotulo">Agendar</div>
       <div class="botoes">
-        <button data-cmd="agendar_stories" data-confirmar="1">Agendar stories<small>pasta lote_extra</small></button>
-        <button data-cmd="agendar_reels" data-confirmar="1" data-data="1">Agendar Reels<small>preparados e aprovados</small></button>
+        <button data-cmd="agendar_stories" data-confirmar="1">Agendar Stories<small>só stories (pasta lote_extra)</small></button>
+        <button data-cmd="agendar_reels" data-confirmar="1" data-data="1">Agendar Reels<small>vídeo + legenda aprovada</small></button>
+        <button data-cmd="agendar_feed" data-confirmar="1" data-data="1">Agendar Feed<small>foto + legenda aprovada</small></button>
       </div>
     </div>
     <div class="cartao"><div class="rotulo">Controle</div>
@@ -172,7 +173,7 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
       if (rodando) term.appendChild(cursor); else if (cursor.parentNode) cursor.remove();
       if (fundo && r.linhas.length) term.scrollTop = term.scrollHeight;
       if (t) {
-        $('#trabNome').textContent = t.nome ? ({ conferir: 'Conferência', lista: 'Lista do agendado', agendar_stories: 'Agendar stories', agendar_reels: 'Agendar Reels', teste: 'Teste do painel' }[t.nome] || t.nome) : '—';
+        $('#trabNome').textContent = t.nome ? ({ conferir: 'Conferência', lista: 'Lista do agendado', agendar_stories: 'Agendar stories', agendar_reels: 'Agendar Reels', agendar_feed: 'Agendar Feed', teste: 'Teste do painel' }[t.nome] || t.nome) : '—';
         var e = $('#trabEtq'), s = t.status || '';
         e.textContent = s.toUpperCase(); e.className = 'etq ' + (rodando ? 'rodando' : /CERTO/.test(s) ? 'certo' : /ATEN/.test(s) ? 'atencao' : 'erro');
         $('#trabSub').textContent = 'início ' + (t.inicio || '-') + (t.fim ? ' · fim ' + t.fim : ' · em andamento') + (r.pedidos ? ' · ' + r.pedidos + ' pedido(s) na fila' : '');
@@ -236,7 +237,7 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
   trancar();
 
   // ---------- atualização sozinha, igual ao Lariel Finance ----------
-  var VERSAO = 'v4';
+  var VERSAO = 'v5';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js');
     var tinha = !!navigator.serviceWorker.controller;

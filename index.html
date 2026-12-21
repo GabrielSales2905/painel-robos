@@ -76,7 +76,7 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
 <body>
 <div class="app">
   <header>
-    <div class="marca">Central // Robôs<small>Agências · Sushi · v3</small></div>
+    <div class="marca">Central // Robôs<small>Agências · Sushi · v4</small></div>
     <div id="status" class="status off"><span class="led"></span><span id="statusTxt">OFFLINE</span></div>
   </header>
 
@@ -234,6 +234,21 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
     if (aberto && localStorage.getItem(TRAVA) && Date.now() - saiuEm > 60000) trancar();
   });
   trancar();
+
+  // ---------- atualização sozinha, igual ao Lariel Finance ----------
+  var VERSAO = 'v4';
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js');
+    var tinha = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (tinha) location.reload(); tinha = true; });
+  }
+  // voltou para o app: se saiu versão nova, recarrega
+  function confereVersao() {
+    fetch('versao.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : VERSAO; })
+      .then(function (v) { if (v.trim() && v.trim() !== VERSAO) location.reload(); }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) confereVersao(); });
+  setInterval(confereVersao, 10 * 60 * 1000);
 
   // abas
   document.querySelectorAll('nav a').forEach(function (a) {

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03060d">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<title>Central dos Robôs</title>
+<style>
+:root{--bg:#03060d;--p1:#070d1a;--p2:#0b1426;--linha:#12305a;--azul:#1e90ff;--ciano:#33d6ff;--txt:#cfe6ff;--fraco:#5f7fa8;--ok:#33d6ff;--alerta:#ffb020;--erro:#ff4d6d;--mono:ui-monospace,"Cascadia Mono","Roboto Mono",Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;background:
+ radial-gradient(1200px 500px at 50% -200px,rgba(30,144,255,.18),transparent 70%),
+ linear-gradient(rgba(51,214,255,.035) 1px,transparent 1px) 0 0/100% 24px,
+ linear-gradient(90deg,rgba(51,214,255,.035) 1px,transparent 1px) 0 0/24px 100%,var(--bg)}
+.app{max-width:760px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 90px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.marca{font:700 13px/1 var(--mono);letter-spacing:.28em;color:var(--ciano);text-transform:uppercase}
+.marca small{display:block;margin-top:6px;letter-spacing:.12em;color:var(--fraco);font-weight:500;font-size:11px}
+.status{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--linha);border-radius:999px;background:var(--p1);font:600 12px var(--mono);letter-spacing:.12em}
+.led{width:10px;height:10px;border-radius:50%;background:#33415a}
+.on .led{background:var(--ciano);box-shadow:0 0 0 0 rgba(51,214,255,.7);animation:pulso 1.6s infinite}
+.on{color:var(--ciano);border-color:rgba(51,214,255,.45)}
+.off{color:var(--fraco)}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(51,214,255,.65)}70%{box-shadow:0 0 0 10px rgba(51,214,255,0)}100%{box-shadow:0 0 0 0 rgba(51,214,255,0)}}
+.cartao{position:relative;background:linear-gradient(180deg,var(--p2),var(--p1));border:1px solid var(--linha);border-radius:14px;padding:14px;margin-bottom:12px;overflow:hidden}
+.cartao:before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,var(--azul),var(--ciano),transparent);opacity:.7}
+.rotulo{font:600 11px var(--mono);letter-spacing:.2em;color:var(--fraco);text-transform:uppercase;margin-bottom:8px}
+.trab{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.trab b{font-size:17px}
+.etq{font:700 11px var(--mono);letter-spacing:.1em;padding:4px 8px;border-radius:6px;border:1px solid var(--linha);white-space:nowrap}
+.etq.rodando{color:var(--ciano);border-color:rgba(51,214,255,.5);animation:pisca 1.2s infinite}
+.etq.certo{color:var(--ok);border-color:rgba(51,214,255,.5)}
+.etq.atencao{color:var(--alerta);border-color:rgba(255,176,32,.5)}
+.etq.erro{color:var(--erro);border-color:rgba(255,77,109,.5)}
+@keyframes pisca{50%{opacity:.45}}
+.sub{color:var(--fraco);font-size:12.5px;margin-top:4px;font-family:var(--mono)}
+.term{background:#010307;border:1px solid var(--linha);border-radius:12px;height:52vh;overflow:auto;padding:10px 10px 14px;font:12.5px/1.55 var(--mono);color:#a9c8ee;scroll-behavior:smooth}
+.term div{white-space:pre-wrap;word-break:break-word}
+.term .t{color:#3f5f88}
+.term .ok{color:var(--ok)}.term .al{color:var(--alerta)}.term .er{color:var(--erro)}.term .cab{color:#fff;font-weight:700}
+.cursor{display:inline-block;width:8px;height:14px;background:var(--ciano);vertical-align:-2px;animation:pisca 1s steps(1) infinite}
+.botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:600 14px system-ui,sans-serif;color:var(--txt);background:linear-gradient(180deg,#0f1d36,#0a1426);border:1px solid #1b3d6e;border-radius:12px;padding:14px 10px;text-align:left;cursor:pointer}
+button small{display:block;color:var(--fraco);font-weight:500;font-size:12px;margin-top:3px}
+button:active{transform:translateY(1px);border-color:var(--ciano)}
+button.prim{border-color:rgba(51,214,255,.55);box-shadow:0 0 18px -6px rgba(51,214,255,.6) inset}
+button.perigo{border-color:rgba(255,77,109,.45);color:#ffc2cd}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(3,6,13,.92);backdrop-filter:blur(8px);border-top:1px solid var(--linha);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+nav a{flex:1;text-align:center;padding:9px;font:600 12px var(--mono);letter-spacing:.14em;color:var(--fraco);text-decoration:none;text-transform:uppercase;border-radius:10px}
+nav a.ativo{color:var(--ciano);background:rgba(30,144,255,.12)}
+.oculto{display:none!important}
+.rel{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #0f2340;cursor:pointer}
+.rel:last-child{border-bottom:0}
+.rel span{font-size:13.5px}.rel em{font:12px var(--mono);color:var(--fraco);font-style:normal;white-space:nowrap}
+pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.folha{width:100%;max-width:760px;background:var(--p2);border:1px solid var(--linha);border-bottom:0;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:sobe .2s ease-out}
+@keyframes sobe{from{transform:translateY(40px);opacity:0}}
+.folha h3{margin:0 0 6px;font-size:17px}.folha p{margin:0 0 14px;color:var(--fraco)}
+.folha input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--linha);background:#02050b;color:var(--txt);font:15px var(--mono);margin-bottom:14px}
+.linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aviso{font:12.5px var(--mono);color:var(--alerta);margin-top:8px;min-height:16px}
+.vazio{color:var(--fraco);font-family:var(--mono);font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="marca">Central // Robôs<small>Agências · Sushi</small></div>
+    <div id="status" class="status off"><span class="led"></span><span id="statusTxt">OFFLINE</span></div>
+  </header>
+
+  <section id="aba-vivo">
+    <div class="cartao">
+      <div class="rotulo">Trabalho atual</div>
+      <div class="trab"><b id="trabNome">—</b><span id="trabEtq" class="etq">PARADO</span></div>
+      <div class="sub" id="trabSub">Nenhum trabalho ainda.</div>
+    </div>
+    <div class="term" id="term"><div class="t">aguardando o robô...</div></div>
+  </section>
+
+  <section id="aba-acoes" class="oculto">
+    <div class="cartao"><div class="rotulo">Conferir</div>
+      <div class="botoes">
+        <button class="prim" data-cmd="conferir">Conferir o que saiu<small>horários de hoje que já passaram</small></button>
+        <button data-cmd="lista" data-args="amanha">Lista de amanhã<small>o que está agendado</small></button>
+        <button data-cmd="lista" data-args="hoje">Lista de hoje<small>o que está agendado</small></button>
+        <button data-cmd="teste">Teste do painel<small>5 linhas de teste</small></button>
+      </div>
+    </div>
+    <div class="cartao"><div class="rotulo">Agendar</div>
+      <div class="botoes">
+        <button data-cmd="agendar_stories" data-confirmar="1">Agendar stories<small>pasta lote_extra</small></button>
+        <button data-cmd="agendar_reels" data-confirmar="1" data-data="1">Agendar Reels<small>preparados e aprovados</small></button>
+      </div>
+    </div>
+    <div class="cartao"><div class="rotulo">Controle</div>
+      <div class="botoes"><button class="perigo" data-cmd="parar" data-confirmar="1">Parar o robô<small>interrompe o trabalho atual</small></button></div>
+    </div>
+    <div class="aviso" id="avisoAcao"></div>
+  </section>
+
+  <section id="aba-rel" class="oculto">
+    <div class="cartao"><div class="rotulo">Relatórios</div><div id="rels" class="vazio">carregando...</div></div>
+  </section>
+</div>
+
+<nav>
+  <a href="#" data-aba="vivo" class="ativo">Ao vivo</a>
+  <a href="#" data-aba="acoes">Comandos</a>
+  <a href="#" data-aba="rel">Relatórios</a>
+</nav>
+
+<div id="modal" class="modal oculto"><div class="folha" id="folha"></div></div>
+
+<script>
+(function () {
+  // A ponte e a chave chegam pelo link (#u=...&k=...) e ficam só neste celular.
+  var h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('u') && h.get('k')) { localStorage.setItem('cr_u', h.get('u')); localStorage.setItem('cr_k', h.get('k')); history.replaceState(null, '', location.pathname); }
+  var URL_PONTE = localStorage.getItem('cr_u'), CHAVE = localStorage.getItem('cr_k');
+  var $ = function (s) { return document.querySelector(s); };
+  var term = $('#term'), desde = 0, ultimoTrab = '', vendo = 'vivo';
+
+  if (!URL_PONTE || !CHAVE) { term.innerHTML = '<div class="al">Abra pelo link de acesso que o Claude mandou. Sem ele o app não conecta.</div>'; return; }
+
+  function ponte(acao, dados) {
+    var corpo = Object.assign({ acao: acao, chave: CHAVE }, dados || {});
+    return fetch(URL_PONTE, { method: 'POST', body: JSON.stringify(corpo) }).then(function (r) { return r.json(); });
+  }
+
+  function classe(l) {
+    if (/TUDO CERTO|  OK\b|: ok\b|ok,? publicado|agendado/i.test(l) && !/ATEN|FALH|ERRO/i.test(l)) return 'ok';
+    if (/N[ÃA]O RODOU|ERRO|FALHOU|PAROU|Traceback/i.test(l)) return 'er';
+    if (/ATEN[ÇC][ÃA]O|VERIFICAR|olhada|Esperando|aguardando/i.test(l)) return 'al';
+    if (/^\S+\s+===/.test(l)) return 'cab';
+    return '';
+  }
+  function linha(l) {
+    var d = document.createElement('div'), m = /^(\d\d:\d\d:\d\d)\s\s(.*)$/.exec(l);
+    if (m) { var t = document.createElement('span'); t.className = 't'; t.textContent = m[1] + '  '; d.appendChild(t); var c = document.createElement('span'); c.className = classe(m[2]); c.textContent = m[2]; d.appendChild(c); }
+    else { d.className = classe(l); d.textContent = l; }
+    return d;
+  }
+
+  var cursor = document.createElement('span'); cursor.className = 'cursor';
+  function atualizar() {
+    return ponte('ver', { desde: desde }).then(function (r) {
+      if (!r.ok) { $('#statusTxt').textContent = 'SEM ACESSO'; return; }
+      var st = $('#status'); st.className = 'status ' + (r.online ? 'on' : 'off');
+      $('#statusTxt').textContent = r.online ? 'ONLINE' : 'OFFLINE';
+      var t = r.trabalho;
+      if (r.total < desde) { term.innerHTML = ''; }
+      if (desde === 0 && r.linhas.length) term.innerHTML = '';
+      var fundo = term.scrollTop + term.clientHeight >= term.scrollHeight - 40;
+      r.linhas.forEach(function (l) { term.appendChild(linha(l)); });
+      desde = r.n;
+      var rodando = t && t.status === 'rodando';
+      if (rodando) term.appendChild(cursor); else if (cursor.parentNode) cursor.remove();
+      if (fundo && r.linhas.length) term.scrollTop = term.scrollHeight;
+      if (t) {
+        $('#trabNome').textContent = t.nome ? ({ conferir: 'Conferência', lista: 'Lista do agendado', agendar_stories: 'Agendar stories', agendar_reels: 'Agendar Reels', teste: 'Teste do painel' }[t.nome] || t.nome) : '—';
+        var e = $('#trabEtq'), s = t.status || '';
+        e.textContent = s.toUpperCase(); e.className = 'etq ' + (rodando ? 'rodando' : /CERTO/.test(s) ? 'certo' : /ATEN/.test(s) ? 'atencao' : 'erro');
+        $('#trabSub').textContent = 'início ' + (t.inicio || '-') + (t.fim ? ' · fim ' + t.fim : ' · em andamento') + (r.pedidos ? ' · ' + r.pedidos + ' pedido(s) na fila' : '');
+      }
+      return rodando;
+    }).catch(function () { $('#statusTxt').textContent = 'SEM REDE'; });
+  }
+  function ciclo() {
+    var p = document.hidden ? Promise.resolve(false) : atualizar();
+    p.then(function (rodando) { setTimeout(ciclo, rodando ? 1500 : 4000); });
+  }
+  ciclo();
+
+  // abas
+  document.querySelectorAll('nav a').forEach(function (a) {
+    a.onclick = function (ev) {
+      ev.preventDefault(); vendo = a.dataset.aba;
+      document.querySelectorAll('nav a').forEach(function (x) { x.classList.toggle('ativo', x === a); });
+      ['vivo', 'acoes', 'rel'].forEach(function (n) { $('#aba-' + n).classList.toggle('oculto', n !== vendo); });
+      if (vendo === 'rel') carregarRels();
+    };
+  });
+
+  // comandos
+  function mostrar(html) { $('#folha').innerHTML = html; $('#modal').classList.remove('oculto'); }
+  function fechar() { $('#modal').classList.add('oculto'); }
+  $('#modal').onclick = function (e) { if (e.target.id === 'modal') fechar(); };
+  function enviar(cmd, args) {
+    $('#avisoAcao').textContent = 'enviando...';
+    ponte('pedir', { cmd: cmd, args: args || '' }).then(function (r) {
+      $('#avisoAcao').textContent = r.ok ? 'Pedido enviado. O robô pega em até 10 segundos.' : 'Não foi: ' + r.erro;
+      if (r.ok) setTimeout(function () { document.querySelector('nav a[data-aba="vivo"]').click(); }, 700);
+    }).catch(function () { $('#avisoAcao').textContent = 'Sem rede.'; });
+  }
+  function amanha() { var d = new Date(Date.now() + 864e5); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+  document.querySelectorAll('button[data-cmd]').forEach(function (b) {
+    b.onclick = function () {
+      var cmd = b.dataset.cmd, args = b.dataset.args || '';
+      if (!b.dataset.confirmar) return enviar(cmd, args);
+      var titulo = b.childNodes[0].textContent.trim();
+      mostrar('<h3>' + titulo + '?</h3><p>' + (cmd === 'parar' ? 'O trabalho atual será interrompido.' : 'Isso agenda de verdade na Meta.') + '</p>' +
+        (b.dataset.data ? '<input id="dataReels" value="' + amanha() + '" inputmode="numeric" placeholder="DD/MM/AAAA">' : '') +
+        '<div class="linha2"><button id="nao">Cancelar</button><button class="prim" id="sim">Confirmar</button></div>');
+      $('#nao').onclick = fechar;
+      $('#sim').onclick = function () { var a = b.dataset.data ? $('#dataReels').value.trim() : args; fechar(); enviar(cmd, a); };
+    };
+  });
+
+  // relatórios
+  function carregarRels() {
+    ponte('relatorios').then(function (r) {
+      var box = $('#rels');
+      if (!r.ok || !r.relatorios.length) { box.textContent = 'Nenhum relatório ainda.'; return; }
+      box.className = ''; box.innerHTML = '';
+      r.relatorios.forEach(function (x) {
+        var d = document.createElement('div'), dt = new Date(x.em);
+        d.className = 'rel'; d.innerHTML = '<span></span><em></em>';
+        d.firstChild.textContent = x.nome.replace(/^\d{4}-\d\d-\d\d \d{4} /, '');
+        d.firstChild.style.color = /TUDO CERTO/.test(x.nome) ? 'var(--ok)' : /ATEN/.test(x.nome) ? 'var(--alerta)' : 'var(--erro)';
+        d.lastChild.textContent = ('0' + dt.getDate()).slice(-2) + '/' + ('0' + (dt.getMonth() + 1)).slice(-2) + ' ' + dt.toTimeString().slice(0, 5);
+        d.onclick = function () { mostrar('<pre class="relatorio">abrindo...</pre><div style="margin-top:14px"><button id="nao">Fechar</button></div>'); $('#nao').onclick = fechar;
+          ponte('relatorio', { id: x.id }).then(function (q) { document.querySelector('.relatorio').textContent = q.ok ? q.texto : 'Não abriu.'; }); };
+        box.appendChild(d);
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>

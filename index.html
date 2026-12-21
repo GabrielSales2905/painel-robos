@@ -153,7 +153,9 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
       if (!r.ok) { $('#statusTxt').textContent = 'SEM ACESSO'; return; }
       var st = $('#status'); st.className = 'status ' + (r.online ? 'on' : 'off');
       $('#statusTxt').textContent = r.online ? 'ONLINE' : 'OFFLINE';
-      var t = r.trabalho;
+      var t = r.trabalho, id = t ? (t.nome || '') + '|' + (t.inicio || '') : '';
+      if (id && ultimoTrab && id !== ultimoTrab && desde > 0) { ultimoTrab = id; desde = 0; term.innerHTML = ''; return atualizar(); }
+      if (id) ultimoTrab = id;
       if (r.total < desde) { term.innerHTML = ''; }
       if (desde === 0 && r.linhas.length) term.innerHTML = '';
       var fundo = term.scrollTop + term.clientHeight >= term.scrollHeight - 40;

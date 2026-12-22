@@ -68,18 +68,12 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
 .linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .aviso{font:12.5px var(--mono);color:var(--alerta);margin-top:8px;min-height:16px}
 .vazio{color:var(--fraco);font-family:var(--mono);font-size:13px}
-.trava{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
-.trava .cad{width:84px;height:84px;border-radius:50%;border:2px solid var(--ciano);display:grid;place-items:center;box-shadow:0 0 28px rgba(51,214,255,.35);font-size:38px}
-.trava h1{margin:6px 0 0;font:600 20px var(--mono);letter-spacing:.12em;color:var(--ciano)}
-.trava p{margin:0;color:var(--fraco);max-width:300px}
-.trava .bt{padding:13px 26px;border-radius:12px;border:1px solid var(--ciano);background:rgba(51,214,255,.12);color:var(--txt);font:600 15px system-ui;min-width:200px}
-.trava .err{color:var(--erro);font:13px var(--mono);min-height:18px}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="marca">Central // Robôs<small>Agências · Sushi · v6</small></div>
+    <div class="marca">Central // Robôs<small>Agências · Sushi · v7</small></div>
     <div id="status" class="status off"><span class="led"></span><span id="statusTxt">OFFLINE</span></div>
   </header>
 
@@ -130,7 +124,6 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
   <a href="#" data-aba="insta">Instagrams</a>
 </nav>
 
-<div id="trava" class="trava oculto"></div>
 <div id="modal" class="modal oculto"><div class="folha" id="folha"></div></div>
 
 <script>
@@ -189,63 +182,16 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
       return rodando;
     }).catch(function () { $('#statusTxt').textContent = 'SEM REDE'; });
   }
-  var aberto = false, rodandoCiclo = false;
   function ciclo() {
-    if (!aberto) { rodandoCiclo = false; return; }
-    rodandoCiclo = true;
     var p = document.hidden ? Promise.resolve(false) : atualizar();
     p.then(function (rodando) { setTimeout(ciclo, rodando ? 1500 : 4000); });
   }
 
-  // ---------- trava: digital, rosto ou PIN do celular (quem confere é o Android) ----------
-  var TRAVA = 'cr_trava', saiuEm = 0;
-  function sorte(n) { return crypto.getRandomValues(new Uint8Array(n)); }
-  function b64(b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); }
-  function bytes(t) { return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); }); }
-  function temTrava() {
-    return window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable
-      ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; }) : Promise.resolve(false);
-  }
-  function entrar() { aberto = true; $('#trava').classList.add('oculto'); if (!rodandoCiclo) ciclo(); }
-  function tela(titulo, texto, botao, acao, erro) {
-    var t = $('#trava');
-    t.innerHTML = '<div class="cad">&#128274;</div><h1>' + titulo + '</h1><p>' + texto + '</p><div class="err">' + (erro || '') + '</div><button class="bt" id="btTrava">' + botao + '</button>';
-    $('#btTrava').onclick = acao; t.classList.remove('oculto');
-  }
-  function criar() {
-    navigator.credentials.create({ publicKey: {
-      challenge: sorte(32), rp: { name: 'Central dos Robôs' }, user: { id: sorte(16), name: 'Central dos Robôs', displayName: 'Central dos Robôs' },
-      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], attestation: 'none', timeout: 60000,
-      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }
-    } }).then(function (c) { localStorage.setItem(TRAVA, b64(c.rawId)); entrar(); })
-      .catch(function () { trancar('A trava não foi ativada. Tente de novo.'); });
-  }
-  function abrir() {
-    var id = localStorage.getItem(TRAVA);
-    navigator.credentials.get({ publicKey: { challenge: sorte(32), userVerification: 'required', timeout: 60000,
-      allowCredentials: [{ type: 'public-key', id: bytes(id), transports: ['internal'] }] } }).then(function (c) {
-      var marcas = new Uint8Array(c.response.authenticatorData)[32];
-      if (b64(c.rawId) !== id || !(marcas & 4)) throw new Error('nao');
-      entrar();
-    }).catch(function () { trancar('Não deu para confirmar. Tente de novo.'); });
-  }
-  function trancar(erro) {
-    aberto = false;
-    if (localStorage.getItem(TRAVA)) { tela('BLOQUEADO', 'Confirme com a digital ou o PIN do celular.', 'Desbloquear', abrir, erro); return; }
-    temTrava().then(function (pode) {
-      if (pode) tela('PROTEGER O PAINEL', 'Daqui pra frente o painel só abre com a digital ou o PIN deste celular.', 'Ativar a trava', criar, erro);
-      else tela('SEM BLOQUEIO DE TELA', 'Ative digital, PIN ou padrão no celular e abra o painel de novo.', 'Entrar sem trava', entrar, erro);
-    });
-  }
-  // saiu do app por mais de 1 minuto: pede a digital de novo
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { saiuEm = Date.now(); return; }
-    if (aberto && localStorage.getItem(TRAVA) && Date.now() - saiuEm > 60000) trancar();
-  });
-  trancar();
+  localStorage.removeItem('cr_trava');
+  ciclo();
 
   // ---------- atualização sozinha, igual ao Lariel Finance ----------
-  var VERSAO = 'v6';
+  var VERSAO = 'v7';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js');
     var tinha = !!navigator.serviceWorker.controller;

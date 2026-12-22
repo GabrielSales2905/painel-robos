@@ -50,9 +50,12 @@ button:active{transform:translateY(1px);border-color:var(--ciano)}
 button.prim{border-color:rgba(51,214,255,.55);box-shadow:0 0 18px -6px rgba(51,214,255,.6) inset}
 button.perigo{border-color:rgba(255,77,109,.45);color:#ffc2cd}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(3,6,13,.92);backdrop-filter:blur(8px);border-top:1px solid var(--linha);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-nav a{flex:1;text-align:center;padding:9px;font:600 12px var(--mono);letter-spacing:.14em;color:var(--fraco);text-decoration:none;text-transform:uppercase;border-radius:10px}
+nav a{flex:1;text-align:center;padding:10px 2px;font:600 11px var(--mono);letter-spacing:.02em;color:var(--fraco);text-decoration:none;text-transform:uppercase;border-radius:10px}
 nav a.ativo{color:var(--ciano);background:rgba(30,144,255,.12)}
 .oculto{display:none!important}
+.insta{display:flex;align-items:center;gap:8px;padding:14px 2px;border-bottom:1px solid #0f2340;text-decoration:none;color:var(--txt)}
+.insta:last-child{border-bottom:0}.insta:active{background:rgba(30,144,255,.12)}
+.insta b{font-size:15px;white-space:nowrap}.insta span{color:var(--ciano);font:13px var(--mono);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .rel{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #0f2340;cursor:pointer}
 .rel:last-child{border-bottom:0}
 .rel span{font-size:13.5px}.rel em{font:12px var(--mono);color:var(--fraco);font-style:normal;white-space:nowrap}
@@ -76,7 +79,7 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
 <body>
 <div class="app">
   <header>
-    <div class="marca">Central // Robôs<small>Agências · Sushi · v5</small></div>
+    <div class="marca">Central // Robôs<small>Agências · Sushi · v6</small></div>
     <div id="status" class="status off"><span class="led"></span><span id="statusTxt">OFFLINE</span></div>
   </header>
 
@@ -114,12 +117,17 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
   <section id="aba-rel" class="oculto">
     <div class="cartao"><div class="rotulo">Relatórios</div><div id="rels" class="vazio">carregando...</div></div>
   </section>
+
+  <section id="aba-insta" class="oculto">
+    <div class="cartao"><div class="rotulo">Instagrams</div><div id="instas"></div></div>
+  </section>
 </div>
 
 <nav>
   <a href="#" data-aba="vivo" class="ativo">Ao vivo</a>
   <a href="#" data-aba="acoes">Comandos</a>
   <a href="#" data-aba="rel">Relatórios</a>
+  <a href="#" data-aba="insta">Instagrams</a>
 </nav>
 
 <div id="trava" class="trava oculto"></div>
@@ -237,7 +245,7 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
   trancar();
 
   // ---------- atualização sozinha, igual ao Lariel Finance ----------
-  var VERSAO = 'v5';
+  var VERSAO = 'v6';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js');
     var tinha = !!navigator.serviceWorker.controller;
@@ -256,9 +264,27 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
     a.onclick = function (ev) {
       ev.preventDefault(); vendo = a.dataset.aba;
       document.querySelectorAll('nav a').forEach(function (x) { x.classList.toggle('ativo', x === a); });
-      ['vivo', 'acoes', 'rel'].forEach(function (n) { $('#aba-' + n).classList.toggle('oculto', n !== vendo); });
+      ['vivo', 'acoes', 'rel', 'insta'].forEach(function (n) { $('#aba-' + n).classList.toggle('oculto', n !== vendo); });
       if (vendo === 'rel') carregarRels();
     };
+  });
+
+  // perfis do Instagram: abre direto no aplicativo (sem o aplicativo, abre no navegador)
+  var PERFIS = [['Gensho', 'genshosushi'], ['Haysu', 'sushihaysu'], ['Inazuma', 'inazuma.sorocaba'], ['Kaikou', 'kaikousushi'],
+    ['Katsuya Praia', 'katsuyasushi'], ['Katsuya Santos', 'katsuyasushisantos'], ['Kiyoto', 'kiyotosushimarajoara'], ['Masako', 'masako.sushi'],
+    ['Nagai', 'nagaisushisaomiguel'], ['Natsumi', 'natsumijaguareoficial'], ['Nazury', 'nazurysushi'], ['Oyoki', 'oyokisushi'],
+    ['Saiyuri', 'saiyurisushidelivery'], ['Yato', 'yatosushi'], ['Yazu', 'yazubutanta']];
+  function linkInsta(u) {
+    var web = 'https://www.instagram.com/' + u + '/';
+    if (/Android/i.test(navigator.userAgent)) return 'intent://www.instagram.com/_u/' + u + '/#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+    if (/iPhone|iPad/i.test(navigator.userAgent)) return 'instagram://user?username=' + u;
+    return web;
+  }
+  PERFIS.forEach(function (p) {
+    var a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('span');
+    a.className = 'insta'; a.href = linkInsta(p[1]); b.textContent = p[0] + ':'; s.textContent = '@' + p[1];
+    if (/^https/.test(a.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.appendChild(b); a.appendChild(s); $('#instas').appendChild(a);
   });
 
   // comandos

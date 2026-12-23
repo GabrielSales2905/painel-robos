@@ -1,6 +1,6 @@
 /* Sempre busca a versão nova do app primeiro; sem internet, usa a guardada. Nunca guarda dados dos robôs. */
-var CAIXA = 'robos-v7';
-var ARQUIVOS = ['./', 'index.html', 'manifest.json', 'icone.svg', 'icone-512.png'];
+var CAIXA = 'robos-v8';
+var ARQUIVOS = ['./', 'index.html', 'manifest.json', 'fechados.json', 'icone.svg', 'icone-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CAIXA).then(function (c) { return c.addAll(ARQUIVOS); }).then(function () { return self.skipWaiting(); }));
 });

@@ -53,9 +53,11 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(3,6,13,.
 nav a{flex:1;text-align:center;padding:10px 2px;font:600 11px var(--mono);letter-spacing:.02em;color:var(--fraco);text-decoration:none;text-transform:uppercase;border-radius:10px}
 nav a.ativo{color:var(--ciano);background:rgba(30,144,255,.12)}
 .oculto{display:none!important}
-.insta{display:flex;align-items:center;gap:8px;padding:14px 2px;border-bottom:1px solid #0f2340;text-decoration:none;color:var(--txt)}
+.insta{display:flex;align-items:center;gap:8px;padding:14px 10px;border-bottom:1px solid #0f2340;text-decoration:none;color:var(--txt)}
 .insta:last-child{border-bottom:0}.insta:active{background:rgba(30,144,255,.12)}
-.insta b{font-size:15px;white-space:nowrap}.insta span{color:var(--ciano);font:13px var(--mono);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.insta b{font-size:15px;white-space:nowrap;flex:0 0 122px}.insta span{color:var(--ciano);font:13px var(--mono);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.insta.fechado{background:#3a1420;border:1px solid #a3344c;border-radius:10px;margin:6px 0;padding:13px 9px}
+.insta.fechado b{color:#ffc2cd}.insta em{display:block;margin-top:3px;font:700 10.5px var(--mono);letter-spacing:.06em;color:#ffc2cd;white-space:nowrap}
 .rel{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid #0f2340;cursor:pointer}
 .rel:last-child{border-bottom:0}
 .rel span{font-size:13.5px}.rel em{font:12px var(--mono);color:var(--fraco);font-style:normal;white-space:nowrap}
@@ -73,7 +75,7 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
 <body>
 <div class="app">
   <header>
-    <div class="marca">Central // Robôs<small>Agências · Sushi · v7</small></div>
+    <div class="marca">Central // Robôs<small>Agências · Sushi · v8</small></div>
     <div id="status" class="status off"><span class="led"></span><span id="statusTxt">OFFLINE</span></div>
   </header>
 
@@ -191,7 +193,7 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
   ciclo();
 
   // ---------- atualização sozinha, igual ao Lariel Finance ----------
-  var VERSAO = 'v7';
+  var VERSAO = 'v8';
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js');
     var tinha = !!navigator.serviceWorker.controller;
@@ -226,12 +228,33 @@ pre.relatorio{white-space:pre-wrap;font:13px/1.55 var(--mono);margin:0}
     if (/iPhone|iPad/i.test(navigator.userAgent)) return 'instagram://user?username=' + u;
     return web;
   }
+  PERFIS.sort(function (a, b) { return a[0].localeCompare(b[0], 'pt-BR'); });
   PERFIS.forEach(function (p) {
     var a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('span');
     a.className = 'insta'; a.href = linkInsta(p[1]); b.textContent = p[0] + ':'; s.textContent = '@' + p[1];
     if (/^https/.test(a.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.dataset.cliente = p[0];
     a.appendChild(b); a.appendChild(s); $('#instas').appendChild(a);
   });
+  // cliente fechado hoje (folga da semana ou data de fim de ano): fundo de outra cor. Dados: fechados.json, da planilha dos robôs
+  function fechadoEm(f, d) {
+    var dm = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
+    return !!f && (f.semana.indexOf(d.getDay()) >= 0 || f.datas.indexOf(dm) >= 0);
+  }
+  function pintaFechados() {
+    fetch('fechados.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (f) {
+      var hoje = new Date();
+      document.querySelectorAll('#instas .insta').forEach(function (a) {
+        var sim = fechadoEm(f[a.dataset.cliente], hoje), em = a.querySelector('em');
+        a.classList.toggle('fechado', sim);
+        if (sim && !em) { em = document.createElement('em'); em.textContent = 'FECHADO HOJE'; a.querySelector('b').appendChild(em); }
+        if (!sim && em) em.remove();
+      });
+    }).catch(function () {});
+  }
+  pintaFechados();
+  setInterval(pintaFechados, 10 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pintaFechados(); });
 
   // comandos
   function mostrar(html) { $('#folha').innerHTML = html; $('#modal').classList.remove('oculto'); }
